@@ -118,8 +118,8 @@ function achievementForCv(text: string, role: string) {
       "Desarrollé un auditor automático de PDF y correo que valida valores, recalcula los incorrectos y envía reportes cada hora.",
     "Control de licencias de conductores: alertas por vencimiento vía correo y SMS, con desactivación automática de licencias vencidas.":
       "Implementé un control de licencias de conductores con alertas por vencimiento vía correo y SMS, y desactivación automática.",
-    "Chatbot de WhatsApp para atención al cliente (Chatwoot, n8n, Docker).":
-      "Implementé un chatbot de WhatsApp para atención al cliente con Chatwoot, n8n y Docker.",
+    "Chatbot de WhatsApp para atención al cliente (n8n, Docker).":
+      "Implementé un chatbot de WhatsApp para atención al cliente, n8n y Docker.",
     "Coordinación exitosa de despliegues en producción":
       "Coordiné despliegues en producción.",
     "Gestión de requerimientos con stakeholders":

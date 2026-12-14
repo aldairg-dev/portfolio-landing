@@ -202,9 +202,9 @@ export const projects: Project[] = [
     problem: "Atención al cliente automatizada por WhatsApp para una empresa externa.",
     freelance: true,
     context: "El canal de atención debía responder mensajes de clientes y derivar casos según su necesidad.",
-    solution: "Integración de Chatwoot y n8n para automatizar respuestas y coordinar la atención.",
-    stack: ["Chatwoot", "n8n", "MongoDB", "MySQL", "Docker"],
-    keyDecision: "Usar Chatwoot como capa de atención y n8n como orquestador de flujos.",
+    solution: "Integración de ChatBoot  y n8n para automatizar respuestas y coordinar la atención.",
+    stack: ["ChatBoot ", "n8n", "MongoDB", "MySQL", "Docker"],
+    keyDecision: "Usar ChatBoot  como capa de atención y n8n como orquestador de flujos.",
     results: ["Métricas de atención pendientes de validar."],
     captures: [
       {

@@ -22,7 +22,7 @@ export const skillGroups: { title: string; technologies: Technology[] }[] = [
     title: "He trabajado con",
     technologies: [
       { name: "n8n", description: "Flujos de automatización desplegados en Docker.", usedIn: [{ label: "Chatbot de WhatsApp", href: "/proyectos/chatbot-whatsapp" }] },
-      { name: "Chatwoot", description: "Plataforma de atención al cliente integrada con WhatsApp.", usedIn: [{ label: "Chatbot de WhatsApp", href: "/proyectos/chatbot-whatsapp" }] },
+      { name: "ChatBoot ", description: "Plataforma de atención al cliente integrada con WhatsApp.", usedIn: [{ label: "Chatbot de WhatsApp", href: "/proyectos/chatbot-whatsapp" }] },
       { name: "Ionic", description: "App móvil corporativa.", usedIn: [{ label: "AOA", href: "#experiencia" }] },
       { name: "Prisma ORM", description: "Modelado y migraciones con TypeScript.", usedIn: [{ label: "PharmaGuide", href: "/proyectos/pharmaguide" }] },
       { name: "Redis", description: "Caché y sesiones.", usedIn: [{ label: "PharmaGuide", href: "/proyectos/pharmaguide" }] },
@@ -43,7 +43,7 @@ export const skillGroups: { title: string; technologies: Technology[] }[] = [
 export const cvSkillLines = [
   "Backend: PHP, Laravel, Livewire, Node.js, Express, TypeScript, Java, Spring Boot, APIs REST",
   "Bases de datos: PostgreSQL, MySQL, MongoDB, Redis, Prisma ORM",
-  "Automatización: n8n, Chatwoot, tareas programadas, procesamiento de PDF, notificaciones por correo y SMS",
+  "Automatización: n8n, ChatBoot , tareas programadas, procesamiento de PDF, notificaciones por correo y SMS",
   "DevOps y nube: Docker, Azure, Coolify, Linux, Nginx (en aprendizaje), Git",
   "Integraciones: pasarela de pagos ePayco, chatbots de WhatsApp",
   "Móvil y web: Flutter, Dart, Ionic, Astro",

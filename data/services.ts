@@ -29,10 +29,10 @@ export const services: Service[] = [
       "Implemento chatbots y flujos de atención para centralizar conversaciones de WhatsApp y automatizar consultas recurrentes.",
     includes: [
       "Configuración de flujos y respuestas",
-      "Integración con Chatwoot y n8n",
+      "Integración con ChatBoot  y n8n",
       "Derivación y administración de conversaciones",
     ],
-    keywords: ["chatbot de WhatsApp para empresas", "Chatwoot", "atención automatizada"],
+    keywords: ["chatbot de WhatsApp para empresas", "ChatBoot ", "atención automatizada"],
   },
   {
     slug: "desarrollo-api-rest",
