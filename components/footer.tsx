@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
             <Code className="h-6 w-6" />
-            <span className="text-xl font-bold">DevPortfolio</span>
+            <span className="text-xl font-bold">Aldair Gutierrez</span>
           </div>
 
           <div className="text-center md:text-left">
@@ -19,9 +19,10 @@ export default function Footer() {
 
           <div className="flex gap-4">
             <Link
-              href="https://github.com"
+              href="https://github.com/aldairg-dev"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Visitar perfil de GitHub de Aldair Gutierrez"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               <Github className="h-5 w-5" />
@@ -31,6 +32,7 @@ export default function Footer() {
               href="https://www.linkedin.com/in/aldair-gutierrez-guerrero"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Visitar perfil de LinkedIn de Aldair Gutierrez"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               <Linkedin className="h-5 w-5" />

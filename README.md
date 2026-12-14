@@ -199,6 +199,7 @@ cp .env.example .env.local
 # Resend Email API
 RESEND_API_KEY=your_resend_api_key_here
 TO_EMAIL=your_email@domain.com
+RESEND_FROM_EMAIL=contact@your-verified-domain.com
 
 # Opcional: Analytics
 NEXT_PUBLIC_GA_ID=your_google_analytics_id
@@ -309,13 +310,16 @@ yarn start
 
 1. **Crear cuenta en [Resend](https://resend.com)**
 2. **Generar API Key**
-3. **Configurar dominio (opcional)**
+3. **Agregar y verificar un dominio en Resend**
 4. **Agregar variables de entorno**
 
 ```env
 RESEND_API_KEY=re_abcdef123456
 TO_EMAIL=contacto@tudominio.com
+RESEND_FROM_EMAIL=contacto@tudominio.com
 ```
+
+`RESEND_FROM_EMAIL` debe pertenecer a un dominio verificado en Resend.
 
 ### **Personalizar Template**
 
@@ -452,3 +456,11 @@ copies or substantial portions of the Software.
 **Desarrollado con ❤️ por [Aldair Gutierrez Guerrero](https://github.com/aldairg-dev)**
 
 </div>
+
+## Contenido, SEO y analítica
+
+- La página principal en español está en `/es`; `/` redirige allí y `/en` contiene la versión en inglés.
+- Los casos de estudio y servicios se mantienen en `data/projects.ts` y `data/services.ts`. Completa sus métricas, capturas, precios y enlaces antes de publicar.
+- `content/blog/primer-articulo.mdx` es solo un borrador de ejemplo. No está publicado como artículo.
+- Configura `NEXT_PUBLIC_SITE_URL` con el dominio canónico y `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` con el dominio registrado en Plausible.
+- El CV ATS en PDF se genera en `/cv` con `@react-pdf/renderer` y comparte la información de `data/` con las secciones del portafolio.

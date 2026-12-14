@@ -41,6 +41,8 @@ import {
 import { sendEmail } from "@/app/actions";
 import Modal from "@/components/ui/modal-enhanced";
 import Link from "next/link";
+import { trackEvent } from "@/lib/analytics";
+import { contactDetails } from "@/data/contact";
 
 const serviceTypes = [
   { value: "api-development", label: "Desarrollo de APIs REST" },
@@ -74,23 +76,23 @@ const contactMethods = [
   {
     icon: Mail,
     title: "Email",
-    value: "aldairgguer@gmail.com",
+    value: contactDetails.email,
     description: "Respuesta en 24 horas",
-    action: "mailto:aldairgguer@gmail.com",
+    action: `mailto:${contactDetails.email}`,
   },
   {
     icon: MessageSquare,
     title: "WhatsApp",
-    value: `+57 ${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "305 360 6634"}`,
+    value: contactDetails.phone,
     description: "Respuesta inmediata",
-    action: `https://wa.me/57${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "3053606634"}`,
+    action: `https://wa.me/${contactDetails.phoneDigits}`,
   },
   {
     icon: Linkedin,
     title: "LinkedIn",
-    value: "aldair-gutierrez-guerrero",
+    value: contactDetails.linkedinLabel,
     description: "Red profesional",
-    action: "https://www.linkedin.com/in/aldair-gutierrez-guerrero",
+    action: contactDetails.linkedin,
   },
 ];
 
@@ -192,6 +194,7 @@ ${formData.message}
           }`,
         message: detailedMessage,
       });
+      trackEvent("Quote Form Submission");
 
       setModal({
         isOpen: true,
@@ -250,11 +253,12 @@ ${formData.message}
             Solicitar Servicios
           </Badge>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
-            Hablemos de tu <span className="text-primary">Proyecto</span>
+            Hablemos de tu <span className="text-primary">proyecto</span>
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            ¿Tienes una idea que necesita cobrar vida? Cuéntame los detalles y
-            creemos juntos una solución backend que impulse tu negocio.
+            ¿Tienes una idea o necesitas mejorar un proceso? Cuéntame qué buscas
+            y revisaré el alcance para proponerte los siguientes pasos. Así
+            podremos convertir tu necesidad en una solución adecuada.
           </p>
         </motion.div>
 
@@ -294,7 +298,17 @@ ${formData.message}
                         variant="ghost"
                         className="w-full justify-start h-auto p-4 hover:bg-primary/5"
                       >
-                        <Link href={method.action} target="_blank">
+                        <Link
+                          href={method.action}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${method.title}: ${method.value}`}
+                          onClick={() => {
+                            if (method.title === "WhatsApp") {
+                              trackEvent("WhatsApp Click");
+                            }
+                          }}
+                        >
                           <div className="flex items-center gap-4">
                             <div className="p-2 bg-primary/10 rounded-lg">
                               <IconComponent className="h-4 w-4 text-primary" />
