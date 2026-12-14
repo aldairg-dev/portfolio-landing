@@ -17,6 +17,159 @@ type EmailData = {
   message: string;
 };
 
+const escapeHtml = (value?: string) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+function buildLeadEmail(
+  data: EmailData,
+  serviceTypes: Record<string, string>,
+  budgetRanges: Record<string, string>,
+  timelineOptions: Record<string, string>
+) {
+  const {
+    name,
+    email,
+    company,
+    phone,
+    serviceType,
+    budget,
+    timeline,
+    message,
+    subject,
+  } = data;
+  const c = {
+    bg: "#f4f4f7",
+    card: "#ffffff",
+    ink: "#111827",
+    text: "#374151",
+    muted: "#6b7280",
+    line: "#e5e7eb",
+    soft: "#f9fafb",
+    accent: "#4f46e5",
+    accentSoft: "#eef2ff",
+  };
+  const font =
+    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+  const safe = {
+    name: escapeHtml(name),
+    email: escapeHtml(email),
+    company: escapeHtml(company),
+    phone: escapeHtml(phone),
+    service: escapeHtml(serviceTypes[serviceType] || serviceType),
+    budget: escapeHtml((budget && budgetRanges[budget]) || budget),
+    timeline: escapeHtml((timeline && timelineOptions[timeline]) || timeline),
+    message: escapeHtml(message).replace(/\r?\n/g, "<br>"),
+  };
+  const firstName = safe.name.split(" ")[0] || safe.name;
+  const phoneHref = (phone || "").replace(/[^\d+]/g, "");
+  const replyHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(
+    `Re: ${subject || "Tu solicitud de servicios"}`
+  )}`;
+  const receivedAt = new Date().toLocaleString("es-CO", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone: "America/Bogota",
+  });
+
+  const summaryCell = (label: string, value: string, last = false) => `
+    <td valign="top" style="padding:16px 12px; border-right:${last ? "0" : `1px solid ${c.line}`};">
+      <div style="font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:${c.muted}; margin-bottom:6px;">${label}</div>
+      <div style="font-size:15px; font-weight:600; color:${c.ink};">${value || "—"}</div>
+    </td>`;
+  const contactRow = (label: string, value?: string) =>
+    value
+      ? `
+    <tr>
+      <td style="padding:12px 0; border-bottom:1px solid ${c.line}; font-size:13px; color:${c.muted}; width:120px;" valign="top">${label}</td>
+      <td style="padding:12px 0; border-bottom:1px solid ${c.line}; font-size:15px; color:${c.ink};">${value}</td>
+    </tr>`
+      : "";
+  const button = (
+    href: string,
+    label: string,
+    bg: string,
+    color: string,
+    border: string
+  ) => `
+    <td style="padding:0 6px;">
+      <a href="${href}" style="display:inline-block; padding:13px 26px; background:${bg}; color:${color}; border:1px solid ${border}; border-radius:8px; font-size:15px; font-weight:600; text-decoration:none;">${label}</a>
+    </td>`;
+
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Nueva solicitud de ${safe.name}</title>
+</head>
+<body style="margin:0; padding:0; background:${c.bg}; font-family:${font}; -webkit-font-smoothing:antialiased;">
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+    ${safe.name} solicita ${safe.service}${safe.budget ? ` · ${safe.budget}` : ""}${safe.timeline ? ` · ${safe.timeline}` : ""}
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.bg};">
+    <tr><td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+        <tr><td style="padding:0 4px 16px; font-size:13px; color:${c.muted};">
+          <span style="display:inline-block; width:8px; height:8px; background:${c.accent}; border-radius:50%; margin-right:8px; vertical-align:middle;"></span>
+          <span style="vertical-align:middle; font-weight:600; color:${c.ink};">aldairg.dev</span>
+          <span style="vertical-align:middle;">&nbsp;·&nbsp;Portfolio</span>
+        </td></tr>
+        <tr><td style="background:${c.card}; border:1px solid ${c.line}; border-radius:12px; overflow:hidden;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+            <tr><td style="height:4px; background:${c.accent}; font-size:0; line-height:0;">&nbsp;</td></tr>
+            <tr><td style="padding:32px 32px 24px;">
+              <span style="display:inline-block; padding:4px 10px; background:${c.accentSoft}; color:${c.accent}; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.02em;">Nueva solicitud</span>
+              <h1 style="margin:16px 0 6px; font-size:24px; line-height:1.3; font-weight:700; color:${c.ink};">${safe.name} quiere trabajar contigo</h1>
+              <p style="margin:0; font-size:14px; color:${c.muted};">Recibida el ${receivedAt}</p>
+            </td></tr>
+            <tr><td style="padding:0 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${c.soft}; border:1px solid ${c.line}; border-radius:10px;">
+                <tr>
+                  ${summaryCell("Servicio", safe.service)}
+                  ${summaryCell("Presupuesto", safe.budget)}
+                  ${summaryCell("Plazo", safe.timeline, true)}
+                </tr>
+              </table>
+            </td></tr>
+            <tr><td style="padding:32px 32px 8px;">
+              <h2 style="margin:0 0 12px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:${c.muted}; font-weight:600;">Mensaje</h2>
+              <div style="border-left:3px solid ${c.accent}; padding:4px 0 4px 18px; font-size:16px; line-height:1.65; color:${c.text};">${safe.message}</div>
+            </td></tr>
+            <tr><td style="padding:28px 32px 8px;">
+              <h2 style="margin:0 0 4px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:${c.muted}; font-weight:600;">Contacto</h2>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                ${contactRow("Nombre", safe.name)}
+                ${contactRow("Email", `<a href="mailto:${encodeURIComponent(email)}" style="color:${c.accent}; text-decoration:none;">${safe.email}</a>`)}
+                ${contactRow("Empresa", safe.company)}
+                ${phone ? contactRow("Teléfono", `<a href="tel:${phoneHref}" style="color:${c.accent}; text-decoration:none;">${safe.phone}</a>`) : ""}
+              </table>
+            </td></tr>
+            <tr><td align="center" style="padding:32px 32px 36px;">
+              <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+                ${button(replyHref, `Responder a ${firstName}`, c.accent, "#ffffff", c.accent)}
+                ${phone ? button(`tel:${phoneHref}`, "Llamar", "#ffffff", c.ink, c.line) : ""}
+              </tr></table>
+              <p style="margin:14px 0 0; font-size:13px; color:${c.muted};">Tip: responder en menos de 24 h aumenta mucho la tasa de cierre.</p>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td align="center" style="padding:24px 16px 8px; font-size:12px; line-height:1.6; color:${c.muted};">
+          Notificación automática del formulario de contacto de tu portfolio.<br>
+          <a href="mailto:aldairg.dev@gmail.com" style="color:${c.muted};">aldairg.dev@gmail.com</a>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 export async function sendEmail(data: EmailData) {
   const {
     name,
@@ -31,7 +184,7 @@ export async function sendEmail(data: EmailData) {
   } = data;
   const emailSubject = subject
     ? subject
-    : `� Nueva Solicitud de Servicios - ${name}`;
+    : `Nueva solicitud de servicios - ${name}`;
 
   // Service type mapping for display
   const serviceTypes: { [key: string]: string } = {
@@ -73,183 +226,12 @@ export async function sendEmail(data: EmailData) {
       to: toEmail,
       subject: emailSubject,
       replyTo: email,
-      html: `
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Nueva Solicitud de Servicios</title>
-        </head>
-        <body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-          <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
-            
-            <!-- Header -->
-            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px 20px; text-align: center;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 700;">
-                🚀 Nueva Solicitud de Servicios
-              </h1>
-              <p style="color: #e2e8f0; margin: 8px 0 0 0; font-size: 16px;">
-                ${new Date().toLocaleDateString("es-ES", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </p>
-            </div>
-
-            <!-- Client Information -->
-            <div style="padding: 30px 20px 20px 20px;">
-              <h2 style="color: #1e293b; margin: 0 0 20px 0; font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
-                 Información del Cliente
-              </h2>
-              
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
-                <tr>
-                  <td style="padding: 10px 15px; background-color: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 600; color: #475569; width: 35%;">
-                    📋 Nombre Completo
-                  </td>
-                  <td style="padding: 10px 15px; background-color: #ffffff; border: 1px solid #e2e8f0; color: #1e293b;">
-                    ${name}
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 10px 15px; background-color: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">
-                    📧 Email
-                  </td>
-                  <td style="padding: 10px 15px; background-color: #ffffff; border: 1px solid #e2e8f0;">
-                    <a href="mailto:${email}" style="color: #3b82f6; text-decoration: none; font-weight: 500;">${email}</a>
-                  </td>
-                </tr>
-                ${
-                  company
-                    ? `
-                <tr>
-                  <td style="padding: 10px 15px; background-color: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">
-                    🏢 Empresa
-                  </td>
-                  <td style="padding: 10px 15px; background-color: #ffffff; border: 1px solid #e2e8f0; color: #1e293b;">
-                    ${company}
-                  </td>
-                </tr>
-                `
-                    : ""
-                }
-                ${
-                  phone
-                    ? `
-                <tr>
-                  <td style="padding: 10px 15px; background-color: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">
-                    📱 Teléfono
-                  </td>
-                  <td style="padding: 10px 15px; background-color: #ffffff; border: 1px solid #e2e8f0;">
-                    <a href="tel:${phone}" style="color: #059669; text-decoration: none; font-weight: 500;">${phone}</a>
-                  </td>
-                </tr>
-                `
-                    : ""
-                }
-              </table>
-
-              <!-- Project Details -->
-              <h2 style="color: #1e293b; margin: 0 0 20px 0; font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
-                💼 Detalles del Proyecto
-              </h2>
-              
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
-                <tr>
-                  <td style="padding: 10px 15px; background-color: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 600; color: #475569; width: 35%;">
-                    🛠️ Servicio Solicitado
-                  </td>
-                  <td style="padding: 10px 15px; background-color: #ffffff; border: 1px solid #e2e8f0;">
-                    <span style="background-color: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 20px; font-weight: 500;">
-                      ${serviceTypes[serviceType] || serviceType}
-                    </span>
-                  </td>
-                </tr>
-                ${
-                  budget
-                    ? `
-                <tr>
-                  <td style="padding: 10px 15px; background-color: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">
-                    💰 Presupuesto
-                  </td>
-                  <td style="padding: 10px 15px; background-color: #ffffff; border: 1px solid #e2e8f0;">
-                    <span style="background-color: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 20px; font-weight: 500;">
-                      ${budgetRanges[budget] || budget}
-                    </span>
-                  </td>
-                </tr>
-                `
-                    : ""
-                }
-                ${
-                  timeline
-                    ? `
-                <tr>
-                  <td style="padding: 10px 15px; background-color: #f1f5f9; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">
-                    ⏰ Timeline
-                  </td>
-                  <td style="padding: 10px 15px; background-color: #ffffff; border: 1px solid #e2e8f0;">
-                    <span style="background-color: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 20px; font-weight: 500;">
-                      ${timelineOptions[timeline] || timeline}
-                    </span>
-                  </td>
-                </tr>
-                `
-                    : ""
-                }
-              </table>
-
-              <!-- Message -->
-              <h2 style="color: #1e293b; margin: 0 0 20px 0; font-size: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
-                💬 Mensaje del Cliente
-              </h2>
-              
-              <div style="background-color: #f8fafc; border-left: 4px solid #3b82f6; padding: 20px; margin-bottom: 25px; border-radius: 0 8px 8px 0;">
-                <p style="margin: 0; color: #374151; line-height: 1.6; font-size: 16px;">
-                  ${message.replace(/\n/g, "<br>")}
-                </p>
-              </div>
-
-              <!-- Action Buttons -->
-              <div style="background-color: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; margin-top: 30px;">
-                <h3 style="color: #1e293b; margin: 0 0 15px 0; font-size: 18px;">Acciones Rápidas</h3>
-                <div style="display: inline-block; margin: 0 10px;">
-                  <a href="mailto:${email}?subject=Re: ${subject}" 
-                     style="background-color: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500; display: inline-block; margin: 5px;">
-                    � Responder Email
-                  </a>
-                </div>
-                ${
-                  phone
-                    ? `
-                <div style="display: inline-block; margin: 0 10px;">
-                  <a href="tel:${phone}" 
-                     style="background-color: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 500; display: inline-block; margin: 5px;">
-                    📱 Llamar
-                  </a>
-                </div>
-                `
-                    : ""
-                }
-              </div>
-            </div>
-
-            <!-- Footer -->
-            <div style="background-color: #1e293b; padding: 20px; text-align: center;">
-              <p style="color: #94a3b8; margin: 0; font-size: 14px;">
-                📩 Mensaje enviado desde el Portfolio de Desarrollo Backend<br>
-                <strong style="color: #e2e8f0;">aldairg.dev@gmail.com</strong>
-              </p>
-            </div>
-          </div>
-        </body>
-        </html>
-      `,
+      html: buildLeadEmail(
+        { ...data, subject: emailSubject },
+        serviceTypes,
+        budgetRanges,
+        timelineOptions
+      ),
     });
 
     if (error) {

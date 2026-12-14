@@ -1,37 +1,13 @@
 "use client";
-import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { ArrowDown, Github, Linkedin, Code, Database, Server, Cloud } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useTheme } from "next-themes";
 import { Badge } from "@/components/ui/badge";
+import TrackedDownload from "@/components/tracked-download";
 
 export default function Hero() {
-  const [text, setText] = useState("Backend Developer");
-  const texts = [
-    "Backend Developer", 
-    "Full-Stack Developer", 
-    "Laravel Specialist",
-    "DevOps Engineer"
-  ];
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prevIndex) => (prevIndex + 1) % texts.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [texts.length]);
-
-  useEffect(() => {
-    setText(texts[index]);
-  }, [index, texts]);
-
-  const { theme } = useTheme();
-  const [src, setSrc] = useState("/image-dashboard.png");
-
   return (
     <section
       id="home"
@@ -63,7 +39,7 @@ export default function Hero() {
               transition={{ duration: 0.6, ease: "easeInOut" }}
             >
               <Badge variant="secondary" className="text-sm px-4 py-2">
-                🚀 Disponible para proyectos
+                Disponible para proyectos freelance
               </Badge>
             </motion.div>
 
@@ -73,36 +49,14 @@ export default function Hero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, ease: "easeInOut" }}
             >
+              <span className="block">Aldair Gutierrez</span>
               <motion.span
-                className="block text-foreground mb-2"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2, duration: 0.8, ease: "easeInOut" }}
+                className="block text-primary text-2xl md:text-3xl lg:text-4xl"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
               >
-                Aldair Gutierrez
-              </motion.span>
-              <motion.span
-                className="text-primary block text-3xl md:text-4xl lg:text-5xl"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, ease: "easeInOut" }}
-              >
-                <motion.span
-                  className="typing-effect"
-                  key={text}
-                  initial={{ width: 0 }}
-                  animate={{ width: "100%" }}
-                  exit={{ width: 0 }}
-                  transition={{ duration: 2, ease: "easeInOut" }}
-                  style={{
-                    display: "inline-block",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    borderRight: "2px solid",
-                  }}
-                >
-                  {text}
-                </motion.span>
+                Desarrollador Backend y Automatización de Procesos
               </motion.span>
             </motion.h1>
 
@@ -112,8 +66,10 @@ export default function Hero() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.5, duration: 0.8, ease: "easeInOut" }}
             >
-              Desarrollador backend con <span className="text-primary font-semibold">3 años de experiencia</span>, especializado en Laravel, Spring Boot y Node.js. 
-              Domino principios SOLID, DDD y metodologías Scrum para crear servicios escalables y bien documentados.
+              3 años construyendo backends con Laravel y Node.js + TypeScript.
+              Automatizo procesos para empresas: validación de documentos,
+              alertas, reportes, pagos y chatbots, para que tu operación
+              funcione sola.
             </motion.p>
 
             {/* Services Icons */}
@@ -125,19 +81,19 @@ export default function Hero() {
             >
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Server className="h-5 w-5 text-primary" />
-                <span>Laravel & Spring Boot</span>
+                <span>Laravel · Node.js + TypeScript</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Database className="h-5 w-5 text-primary" />
-                <span>PostgreSQL & MySQL</span>
+                <span>PostgreSQL / MySQL</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Cloud className="h-5 w-5 text-primary" />
-                <span>Docker & Azure</span>
+                <span>n8n</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Code className="h-5 w-5 text-primary" />
-                <span>APIs RESTful</span>
+                <span>Docker</span>
               </div>
             </motion.div>
 
@@ -149,14 +105,37 @@ export default function Hero() {
             >
               <Button asChild size="lg" className="group">
                 <Link href="#contact">
-                  Solicitar Servicios
+                  Solicitar cotización
                   <ArrowDown className="ml-2 h-4 w-4 group-hover:translate-y-1 transition-transform" />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link href="#projects">Ver Proyectos</Link>
               </Button>
+              <Button asChild variant="outline" size="lg">
+                <TrackedDownload>
+                  Descargar CV (PDF)
+                </TrackedDownload>
+              </Button>
             </motion.div>
+
+            <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                ["3 años", "de experiencia"],
+                ["7 proyectos", "entregados"],
+                ["7 certificaciones", "verificables"],
+                ["2 países", "Colombia · España"],
+              ].map(([value, label], index) => (
+                <Link
+                  key={value}
+                  href={index === 2 ? "#certificaciones" : "#experience"}
+                  className="flex h-24 flex-col items-center justify-center rounded-xl border bg-card/70 p-3 text-center"
+                >
+                  <strong className="block min-h-10 text-balance text-sm leading-tight text-primary">{value}</strong>
+                  <span className="text-balance text-xs text-muted-foreground">{label}</span>
+                </Link>
+              ))}
+            </div>
 
             <motion.div
               className="flex gap-4 justify-center lg:justify-start"
@@ -169,6 +148,7 @@ export default function Hero() {
                   href="https://github.com/aldairg-dev"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Visitar perfil de GitHub de Aldair Gutierrez"
                 >
                   <Github className="h-5 w-5" />
                   <span className="sr-only">GitHub</span>
@@ -179,6 +159,7 @@ export default function Hero() {
                   href="https://www.linkedin.com/in/aldair-gutierrez-guerrero"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Visitar perfil de LinkedIn de Aldair Gutierrez"
                 >
                   <Linkedin className="h-5 w-5" />
                   <span className="sr-only">LinkedIn</span>
@@ -200,10 +181,7 @@ export default function Hero() {
               animate={{ opacity: 1 }}
               transition={{ duration: 1, ease: "easeInOut" }}
               style={{
-                boxShadow:
-                  theme === "dark"
-                    ? "0 0 100px rgba(59,130,246,0.3)"
-                    : "0 0 60px rgba(59,130,246,0.2)",
+                boxShadow: "0 0 60px rgba(59,130,246,0.2)",
                 filter: "blur(40px)",
               }}
             />
@@ -216,13 +194,12 @@ export default function Hero() {
             >
               <div className="relative">
                 <Image
-                  src={src}
-                  alt="Aldair Gutierrez - Backend Developer"
+                  src="/image-dashboard.jpg"
+                  alt="Vista de un panel de software en un proyecto de desarrollo backend"
                   width={500}
                   height={500}
                   className="rounded-full object-cover shadow-2xl border-4 border-primary/20"
                   priority
-                  onError={() => setSrc("/placeholder.svg?height=500&width=500")}
                 />
                 {/* Floating tech icons around the image */}
                 <motion.div

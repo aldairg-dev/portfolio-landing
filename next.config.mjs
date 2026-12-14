@@ -1,3 +1,5 @@
+import createMDX from '@next/mdx'
+
 let userConfig = undefined
 try {
   userConfig = await import('./v0-user-next.config')
@@ -7,20 +9,14 @@ try {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   eslint: {
     ignoreDuringBuilds: true,
   },
   typescript: {
     ignoreBuildErrors: true,
   },
-  images: {
-    unoptimized: true,
-  },
-  experimental: {
-    webpackBuildWorker: true,
-    parallelServerBuildTraces: true,
-    parallelServerCompiles: true,
-  },
+  images: { formats: ['image/webp'] },
 }
 
 mergeConfig(nextConfig, userConfig)
@@ -45,4 +41,6 @@ function mergeConfig(nextConfig, userConfig) {
   }
 }
 
-export default nextConfig
+const withMDX = createMDX({ extension: /\.mdx?$/ })
+
+export default withMDX(nextConfig)

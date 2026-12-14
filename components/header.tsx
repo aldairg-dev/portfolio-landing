@@ -6,8 +6,12 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { Menu, X, Code } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
+import { usePathname } from "next/navigation"
+import TrackedDownload from "@/components/tracked-download"
 
 export default function Header() {
+  const pathname = usePathname()
+  const isEnglish = pathname.startsWith("/en")
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -20,12 +24,11 @@ export default function Header() {
   }, [])
 
   const navItems = [
-    { name: "Inicio", href: "#home" },
-    { name: "Servicios", href: "#services" },
-    { name: "Proyectos", href: "#projects" },
-    { name: "Skills", href: "#skills" },
-    { name: "Testimonios", href: "#testimonials" },
-    { name: "Contacto", href: "#contact" },
+    { name: isEnglish ? "Home" : "Inicio", href: `${isEnglish ? "/en" : "/es"}#home` },
+    { name: isEnglish ? "Services" : "Servicios", href: "/es#services" },
+    { name: isEnglish ? "Projects" : "Proyectos", href: "/es#projects" },
+    { name: isEnglish ? "Stack" : "Tecnologías", href: "/es#skills" },
+    { name: isEnglish ? "Contact" : "Contacto", href: "/es#contact" },
   ]
 
   return (
@@ -35,9 +38,9 @@ export default function Header() {
       }`}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="#home" className="flex items-center gap-2 text-xl font-bold">
+        <Link href={isEnglish ? "/en" : "/es"} className="flex items-center gap-2 text-xl font-bold">
           <Code className="h-6 w-6" />
-          <span className="hidden sm:inline-block">DevPortfolio</span>
+          <span className="hidden sm:inline-block">Aldair Gutierrez</span>
         </Link>
 
         {/* Desktop Navigation */}
@@ -47,17 +50,34 @@ export default function Header() {
               {item.name}
             </Link>
           ))}
+          <Button asChild size="sm" variant="outline">
+            <TrackedDownload>
+              {isEnglish ? "Download CV" : "Descargar CV"}
+            </TrackedDownload>
+          </Button>
+          <Link href={isEnglish ? "/es" : "/en"} lang={isEnglish ? "es" : "en"} className="text-sm font-medium underline underline-offset-4">
+            {isEnglish ? "ES" : "EN"}
+          </Link>
           <ThemeToggle />
         </nav>
 
         {/* Mobile Menu Button */}
         <div className="flex items-center gap-4 md:hidden">
+          <Button asChild size="sm" variant="outline">
+            <TrackedDownload>
+              CV
+            </TrackedDownload>
+          </Button>
+          <Link href={isEnglish ? "/es" : "/en"} lang={isEnglish ? "es" : "en"} className="text-sm font-medium underline underline-offset-4">
+            {isEnglish ? "ES" : "EN"}
+          </Link>
           <ThemeToggle />
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle Menu"
+            aria-label={mobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </Button>
